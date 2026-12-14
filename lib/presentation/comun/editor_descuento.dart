@@ -36,7 +36,10 @@ class _EditorDescuentoState extends State<EditorDescuento> {
     text: switch (widget.inicial) {
       SinDescuento() => '',
       DescuentoPorcentaje(:final centesimas) => formatoNumero(centesimas),
-      DescuentoMonto(:final centavos) => formatoNumero(centavos, decimalesFijos: true),
+      DescuentoMonto(:final centavos) => formatoNumero(
+        centavos,
+        decimalesFijos: true,
+      ),
     },
   );
 
@@ -57,34 +60,39 @@ class _EditorDescuentoState extends State<EditorDescuento> {
 
   @override
   Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(widget.titulo, style: Theme.of(context).textTheme.titleSmall),
-          const SizedBox(height: 8),
-          SegmentedButton<_Tipo>(
-            segments: const [
-              ButtonSegment(value: _Tipo.ninguno, label: Text('Ninguno')),
-              ButtonSegment(value: _Tipo.porcentaje, label: Text('%')),
-              ButtonSegment(value: _Tipo.monto, label: Text('Cantidad')),
-            ],
-            selected: {tipo},
-            onSelectionChanged: (s) {
-              setState(() => tipo = s.first);
-              widget.onChanged(_valor);
-            },
-          ),
-          if (tipo != _Tipo.ninguno) ...[
-            const SizedBox(height: 12),
-            CampoCantidad(
-              controller: ctrl,
-              label: tipo == _Tipo.porcentaje ? 'Porcentaje' : 'Cantidad a descontar',
-              prefijo: tipo == _Tipo.monto ? widget.moneda : null,
-              sufijo: tipo == _Tipo.porcentaje ? '%' : null,
-              validator: (v) => validarCantidad(v,
-                  maximo: tipo == _Tipo.porcentaje ? 10000 : null, msgMax: 'Máximo 100 %'),
-              onChanged: (_) => widget.onChanged(_valor),
-            ),
-          ],
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(widget.titulo, style: Theme.of(context).textTheme.titleSmall),
+      const SizedBox(height: 8),
+      SegmentedButton<_Tipo>(
+        segments: const [
+          ButtonSegment(value: _Tipo.ninguno, label: Text('Ninguno')),
+          ButtonSegment(value: _Tipo.porcentaje, label: Text('%')),
+          ButtonSegment(value: _Tipo.monto, label: Text('Cantidad')),
         ],
-      );
+        selected: {tipo},
+        onSelectionChanged: (s) {
+          setState(() => tipo = s.first);
+          widget.onChanged(_valor);
+        },
+      ),
+      if (tipo != _Tipo.ninguno) ...[
+        const SizedBox(height: 12),
+        CampoCantidad(
+          controller: ctrl,
+          label: tipo == _Tipo.porcentaje
+              ? 'Porcentaje'
+              : 'Cantidad a descontar',
+          prefijo: tipo == _Tipo.monto ? widget.moneda : null,
+          sufijo: tipo == _Tipo.porcentaje ? '%' : null,
+          validator: (v) => validarCantidad(
+            v,
+            maximo: tipo == _Tipo.porcentaje ? 10000 : null,
+            msgMax: 'Máximo 100 %',
+          ),
+          onChanged: (_) => widget.onChanged(_valor),
+        ),
+      ],
+    ],
+  );
 }

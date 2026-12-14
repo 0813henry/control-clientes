@@ -20,5 +20,6 @@ class DatosDanadosException implements Exception {
   DatosDanadosException(this.copiaDe);
   final String copiaDe;
   @override
-  String toString() => 'No se pudieron leer los datos guardados. Copia en: $copiaDe';
+  String toString() =>
+      'No se pudieron leer los datos guardados. Copia en: $copiaDe';
 }

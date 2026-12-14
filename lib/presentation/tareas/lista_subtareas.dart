@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../domain/entidades.dart';
 import '../comun/app_scope.dart';
+import '../comun/diseno.dart';
 import '../comun/formato.dart';
-import '../comun/widgets.dart';
+import '../tema/app_tema.dart';
 
 /// Subtareas de una tarea con casilla para marcarlas como listas.
 /// Si se da [clienteId], muestra también lo que ese cliente paga de cada una.
@@ -17,35 +18,53 @@ class ListaSubtareas extends StatelessWidget {
     final app = AppScope.of(context);
     final t = tarea;
     if (t.subtareas.isEmpty) return const SizedBox.shrink();
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Padding(
-        padding: const EdgeInsets.only(top: 4),
-        child: Text('Subtareas (${t.subtareasListas}/${t.subtareas.length} listas)',
-            style: Theme.of(context).textTheme.labelLarge),
-      ),
-      for (final s in t.subtareas)
-        CheckboxListTile(
-          dense: true,
-          contentPadding: EdgeInsets.zero,
-          controlAffinity: ListTileControlAffinity.leading,
-          value: s.realizada,
-          onChanged: (v) => app.marcarSubtarea(s, v ?? false),
-          title: Text(s.descripcion,
-              style: s.realizada
-                  ? const TextStyle(decoration: TextDecoration.lineThrough, color: Colors.grey)
-                  : null),
-          subtitle: Text(s.reparto.clientes.map((id) => app.cliente(id)?.nombre ?? '?').join(', ')),
-          secondary: clienteId == null
-              ? null
-              : Text(
-                  s.reparto.incluye(clienteId!)
-                      ? formatoDinero(s.parteDe(clienteId!), app.moneda)
-                      : 'No participa',
-                  style: TextStyle(
-                      color: s.reparto.incluye(clienteId!) ? null : Colors.grey, fontSize: 12),
-                ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Text(
+            'Subtareas (${t.subtareasListas}/${t.subtareas.length} listas)',
+            style: Theme.of(context).textTheme.labelLarge,
+          ),
         ),
-    ]);
+        for (final s in t.subtareas)
+          CheckboxListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            value: s.realizada,
+            onChanged: (v) => app.marcarSubtarea(s, v ?? false),
+            title: Text(
+              s.descripcion,
+              style: s.realizada
+                  ? TextStyle(
+                      decoration: TextDecoration.lineThrough,
+                      color: context.colores.neutro,
+                    )
+                  : null,
+            ),
+            subtitle: Text(
+              s.reparto.clientes
+                  .map((id) => app.cliente(id)?.nombre ?? '?')
+                  .join(', '),
+            ),
+            secondary: clienteId == null
+                ? null
+                : Text(
+                    s.reparto.incluye(clienteId!)
+                        ? formatoDinero(s.parteDe(clienteId!), app.moneda)
+                        : 'No participa',
+                    style: TextStyle(
+                      color: s.reparto.incluye(clienteId!)
+                          ? null
+                          : context.colores.neutro,
+                      fontSize: 12,
+                    ),
+                  ),
+          ),
+      ],
+    );
   }
 }
 
@@ -59,12 +78,28 @@ class AvanceSubtareas extends StatelessWidget {
     final t = tarea;
     if (t.subtareas.isEmpty) return const SizedBox.shrink();
     final completas = t.subtareasListas == t.subtareas.length;
-    final color = completas ? Colores.positivo : Colors.blueGrey;
-    return Row(mainAxisSize: MainAxisSize.min, children: [
-      Icon(Icons.checklist, size: 16, color: color),
-      const SizedBox(width: 4),
-      Text('Subtareas ${t.subtareasListas}/${t.subtareas.length}',
-          style: TextStyle(color: color, fontSize: 12)),
-    ]);
+    final c = context.colores;
+    final color = completas ? c.positivo : c.neutro;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.checklist, size: 15, color: color),
+        const SizedBox(width: 4),
+        Text(
+          'Subtareas ${t.subtareasListas}/${t.subtareas.length}',
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: color),
+        ),
+        const SizedBox(width: 6),
+        SizedBox(
+          width: 36,
+          child: BarraAvance(
+            hecho: t.subtareasListas,
+            total: t.subtareas.length,
+            alto: 4,
+            color: completas ? c.positivo : null,
+          ),
+        ),
+      ],
+    );
   }
 }

@@ -20,12 +20,16 @@ class BorrarMovimiento extends AccionMovimiento {
 
 /// Crear (mv == null) o editar un ingreso/egreso manual.
 Future<AccionMovimiento?> pedirMovimiento(
-    BuildContext context, Movimiento? mv, String moneda) async {
+  BuildContext context,
+  Movimiento? mv,
+  String moneda,
+) async {
   final form = GlobalKey<FormState>();
   // No se liberan: el diálogo aún los usa durante su animación de cierre.
   final concepto = TextEditingController(text: mv?.concepto);
-  final monto =
-      TextEditingController(text: mv == null ? '' : formatoNumero(mv.monto, decimalesFijos: true));
+  final monto = TextEditingController(
+    text: mv == null ? '' : formatoNumero(mv.monto, decimalesFijos: true),
+  );
   var tipo = mv?.tipo ?? TipoMovimiento.egreso;
   var fecha = mv?.fecha ?? DateTime.now();
 
@@ -38,43 +42,62 @@ Future<AccionMovimiento?> pedirMovimiento(
           key: form,
           child: SizedBox(
             width: 360,
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              SegmentedButton<TipoMovimiento>(
-                segments: const [
-                  ButtonSegment(value: TipoMovimiento.ingreso, label: Text('Ingreso')),
-                  ButtonSegment(value: TipoMovimiento.egreso, label: Text('Egreso / gasto')),
-                ],
-                selected: {tipo},
-                onSelectionChanged: (s) => setSt(() => tipo = s.first),
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: concepto,
-                textCapitalization: TextCapitalization.sentences,
-                decoration:
-                    const InputDecoration(labelText: 'Concepto', border: OutlineInputBorder()),
-                validator: validarTexto,
-              ),
-              const SizedBox(height: 12),
-              CampoCantidad(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SegmentedButton<TipoMovimiento>(
+                  segments: const [
+                    ButtonSegment(
+                      value: TipoMovimiento.ingreso,
+                      label: Text('Ingreso'),
+                    ),
+                    ButtonSegment(
+                      value: TipoMovimiento.egreso,
+                      label: Text('Egreso / gasto'),
+                    ),
+                  ],
+                  selected: {tipo},
+                  onSelectionChanged: (s) => setSt(() => tipo = s.first),
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: concepto,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: const InputDecoration(labelText: 'Concepto'),
+                  validator: validarTexto,
+                ),
+                const SizedBox(height: 12),
+                CampoCantidad(
                   controller: monto,
                   label: 'Monto',
                   prefijo: moneda,
-                  validator: (v) => validarCantidad(v, positivo: true)),
-              const SizedBox(height: 12),
-              CampoFecha(fecha: fecha, onChanged: (f) => setSt(() => fecha = f)),
-            ]),
+                  validator: (v) => validarCantidad(v, positivo: true),
+                ),
+                const SizedBox(height: 12),
+                CampoFecha(
+                  fecha: fecha,
+                  onChanged: (f) => setSt(() => fecha = f),
+                ),
+              ],
+            ),
           ),
         ),
         actions: [
           if (mv != null)
-            TextButton(onPressed: () => Navigator.pop(ctx, 'borrar'), child: const Text('Eliminar')),
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, 'borrar'),
+              child: const Text('Eliminar'),
+            ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancelar'),
+          ),
           FilledButton(
-              onPressed: () {
-                if (form.currentState!.validate()) Navigator.pop(ctx, 'guardar');
-              },
-              child: const Text('Guardar')),
+            onPressed: () {
+              if (form.currentState!.validate()) Navigator.pop(ctx, 'guardar');
+            },
+            child: const Text('Guardar'),
+          ),
         ],
       ),
     ),

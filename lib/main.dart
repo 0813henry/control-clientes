@@ -13,7 +13,9 @@ import 'presentation/comun/app_scope.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final dir = await getApplicationSupportDirectory();
-  final repo = RepositorioArchivo(File('${dir.path}${Platform.pathSeparator}datos.json'));
+  final repo = RepositorioArchivo(
+    File('${dir.path}${Platform.pathSeparator}datos.json'),
+  );
 
   NotificacionesLocales? avisos;
   if (NotificacionesLocales.soportado) {

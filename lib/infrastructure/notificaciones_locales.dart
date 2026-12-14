@@ -16,14 +16,17 @@ class NotificacionesLocales implements ServicioRecordatorios, ControlAvisos {
 
   static bool get soportado => Platform.isAndroid || Platform.isWindows;
 
-  AndroidFlutterLocalNotificationsPlugin? get _android =>
-      _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+  AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
+      .resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin
+      >();
 
   static const _detalles = NotificationDetails(
     android: AndroidNotificationDetails(
       'plazos',
       'Plazos de tareas',
-      channelDescription: 'Recordatorios antes de la fecha límite de cada tarea',
+      channelDescription:
+          'Recordatorios antes de la fecha límite de cada tarea',
       importance: Importance.high,
       priority: Priority.high,
     ),
@@ -66,7 +69,9 @@ class NotificacionesLocales implements ServicioRecordatorios, ControlAvisos {
   Future<void> reprogramar(List<Recordatorio> recordatorios) {
     if (!_listo) return Future.value();
     // En cola: si llegan cambios seguidos, se aplican en orden y sin mezclarse.
-    return _cola = _cola.then((_) => _aplicar(recordatorios)).catchError((_) {});
+    return _cola = _cola
+        .then((_) => _aplicar(recordatorios))
+        .catchError((_) {});
   }
 
   Future<void> _aplicar(List<Recordatorio> recordatorios) async {

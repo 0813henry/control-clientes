@@ -20,8 +20,8 @@ class DetalleTarea {
   EstadoPago get estado => saldo <= 0
       ? EstadoPago.pagado
       : abonado > 0
-          ? EstadoPago.parcial
-          : EstadoPago.pendiente;
+      ? EstadoPago.parcial
+      : EstadoPago.pendiente;
 }
 
 class ResumenCliente {
@@ -29,7 +29,8 @@ class ResumenCliente {
   final List<DetalleTarea> detalles;
   final int descGeneral;
 
-  int _suma(int Function(DetalleTarea) f) => detalles.fold(0, (s, d) => s + f(d));
+  int _suma(int Function(DetalleTarea) f) =>
+      detalles.fold(0, (s, d) => s + f(d));
   int get subtotal => _suma((d) => d.bruto);
   int get descIndividual => _suma((d) => d.descIndividual);
   int get total => _suma((d) => d.total);
@@ -45,7 +46,9 @@ class CalculadoraCobros {
 
   ResumenCliente resumir(Cliente cliente, List<Tarea> tareas) {
     final propias = tareas.where((t) => t.participa(cliente.id)).toList();
-    final netos = [for (final t in propias) DetalleTarea(t, cliente.id, 0).neto];
+    final netos = [
+      for (final t in propias) DetalleTarea(t, cliente.id, 0).neto,
+    ];
     final suma = netos.fold(0, (s, n) => s + n);
     final dg = cliente.descuentoGeneral.sobre(suma);
     // El general se reparte por proporción del neto. El reparto acumulado
@@ -55,7 +58,9 @@ class CalculadoraCobros {
     for (var i = 0; i < propias.length; i++) {
       acumulado += netos[i];
       final asignado = suma == 0 ? 0 : (dg * (acumulado / suma)).floor();
-      detalles.add(DetalleTarea(propias[i], cliente.id, asignado - asignadoPrevio));
+      detalles.add(
+        DetalleTarea(propias[i], cliente.id, asignado - asignadoPrevio),
+      );
       asignadoPrevio = asignado;
     }
     return ResumenCliente(detalles, dg);

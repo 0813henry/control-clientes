@@ -24,7 +24,8 @@ class RepositorioArchivo implements RepositorioDatos {
     try {
       return mapper.datosFromJson(jsonDecode(await archivo.readAsString()));
     } catch (_) {
-      final copia = '${archivo.path}.danado-${DateTime.now().millisecondsSinceEpoch}';
+      final copia =
+          '${archivo.path}.danado-${DateTime.now().millisecondsSinceEpoch}';
       await archivo.copy(copia);
       throw DatosDanadosException(copia);
     }

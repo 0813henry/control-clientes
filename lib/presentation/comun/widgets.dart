@@ -1,17 +1,28 @@
 import 'package:flutter/material.dart';
 
+import '../tema/app_tema.dart';
 import 'formato.dart';
 
-Future<bool> confirmar(BuildContext context, String titulo, String mensaje,
-    {String accion = 'Eliminar'}) async {
+Future<bool> confirmar(
+  BuildContext context,
+  String titulo,
+  String mensaje, {
+  String accion = 'Eliminar',
+}) async {
   final r = await showDialog<bool>(
     context: context,
     builder: (c) => AlertDialog(
       title: Text(titulo),
       content: Text(mensaje),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
-        FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(accion)),
+        TextButton(
+          onPressed: () => Navigator.pop(c, false),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(c, true),
+          child: Text(accion),
+        ),
       ],
     ),
   );
@@ -21,8 +32,13 @@ Future<bool> confirmar(BuildContext context, String titulo, String mensaje,
 void aviso(BuildContext context, String texto) =>
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(texto)));
 
-String? validarCantidad(String? v,
-    {bool requerido = true, bool positivo = false, int? maximo, String? msgMax}) {
+String? validarCantidad(
+  String? v, {
+  bool requerido = true,
+  bool positivo = false,
+  int? maximo,
+  String? msgMax,
+}) {
   if ((v ?? '').trim().isEmpty) return requerido ? 'Requerido' : null;
   final n = leerCantidad(v!);
   if (n == null) return 'Cantidad no válida';
@@ -31,7 +47,8 @@ String? validarCantidad(String? v,
   return null;
 }
 
-String? validarTexto(String? v) => (v ?? '').trim().isEmpty ? 'Requerido' : null;
+String? validarTexto(String? v) =>
+    (v ?? '').trim().isEmpty ? 'Requerido' : null;
 
 class CampoCantidad extends StatelessWidget {
   const CampoCantidad({
@@ -54,18 +71,17 @@ class CampoCantidad extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TextFormField(
-        controller: controller,
-        autofocus: autofocus,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        decoration: InputDecoration(
-          labelText: label,
-          prefixText: prefijo == null ? null : '$prefijo ',
-          suffixText: sufijo,
-          border: const OutlineInputBorder(),
-        ),
-        validator: validator ?? validarCantidad,
-        onChanged: onChanged,
-      );
+    controller: controller,
+    autofocus: autofocus,
+    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+    decoration: InputDecoration(
+      labelText: label,
+      prefixText: prefijo == null ? null : '$prefijo ',
+      suffixText: sufijo,
+    ),
+    validator: validator ?? validarCantidad,
+    onChanged: onChanged,
+  );
 }
 
 class CampoFecha extends StatelessWidget {
@@ -75,50 +91,67 @@ class CampoFecha extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => OutlinedButton.icon(
-        icon: const Icon(Icons.calendar_today),
-        label: Text('Fecha: ${formatoFecha(fecha)}'),
-        onPressed: () async {
-          final f = await showDatePicker(
-            context: context,
-            initialDate: fecha,
-            firstDate: DateTime(2000),
-            lastDate: DateTime(2100),
-          );
-          if (f != null) onChanged(f);
-        },
+    icon: const Icon(Icons.calendar_today),
+    label: Text('Fecha: ${formatoFecha(fecha)}'),
+    onPressed: () async {
+      final f = await showDatePicker(
+        context: context,
+        initialDate: fecha,
+        firstDate: DateTime(2000),
+        lastDate: DateTime(2100),
       );
+      if (f != null) onChanged(f);
+    },
+  );
 }
 
 /// Fila "etiqueta ........ valor" para resúmenes.
 class FilaValor extends StatelessWidget {
-  const FilaValor(this.etiqueta, this.valor, {super.key, this.fuerte = false, this.color});
+  const FilaValor(
+    this.etiqueta,
+    this.valor, {
+    super.key,
+    this.fuerte = false,
+    this.color,
+  });
   final String etiqueta, valor;
   final bool fuerte;
   final Color? color;
 
   @override
   Widget build(BuildContext context) {
-    final st = TextStyle(fontWeight: fuerte ? FontWeight.bold : null, color: color);
+    final tt = Theme.of(context).textTheme;
+    final etq = fuerte
+        ? tt.titleMedium?.copyWith(color: color)
+        : tt.bodyMedium?.copyWith(
+            color: color ?? Theme.of(context).colorScheme.onSurfaceVariant,
+          );
+    final val = (fuerte ? tt.titleMedium : tt.bodyMedium)?.copyWith(
+      color: color,
+      fontWeight: fuerte ? FontWeight.w700 : FontWeight.w500,
+      fontFeatures: cifras,
+    );
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(children: [
-        Expanded(child: Text(etiqueta, style: st)),
-        Text(valor, style: st),
-      ]),
+      padding: EdgeInsets.symmetric(vertical: fuerte ? 5 : 3),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: Text(etiqueta, style: etq)),
+          const SizedBox(width: 12),
+          Text(valor, style: val),
+        ],
+      ),
     );
   }
 }
 
-/// Colores de estado en un solo lugar.
-abstract final class Colores {
-  static final positivo = Colors.green.shade700;
-  static final negativo = Colors.red.shade700;
-  static final parcial = Colors.orange.shade800;
-}
-
 /// Fecha y hora límite opcional: elegir, cambiar o quitar.
 class CampoFechaLimite extends StatelessWidget {
-  const CampoFechaLimite({super.key, required this.valor, required this.onChanged});
+  const CampoFechaLimite({
+    super.key,
+    required this.valor,
+    required this.onChanged,
+  });
   final DateTime? valor;
   final ValueChanged<DateTime?> onChanged;
 
@@ -134,7 +167,9 @@ class CampoFechaLimite extends StatelessWidget {
     if (dia == null || !context.mounted) return;
     final hora = await showTimePicker(
       context: context,
-      initialTime: TimeOfDay.fromDateTime(valor ?? DateTime(base.year, base.month, base.day, 18)),
+      initialTime: TimeOfDay.fromDateTime(
+        valor ?? DateTime(base.year, base.month, base.day, 18),
+      ),
       helpText: 'Hora límite',
     );
     if (hora == null) return;
@@ -142,19 +177,25 @@ class CampoFechaLimite extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => Row(children: [
-        Expanded(
-          child: OutlinedButton.icon(
-            icon: const Icon(Icons.alarm),
-            label: Text(valor == null ? 'Agregar fecha límite' : 'Límite: ${formatoFechaHora(valor!)}'),
-            onPressed: () => _elegir(context),
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(
+        child: OutlinedButton.icon(
+          icon: const Icon(Icons.alarm),
+          label: Text(
+            valor == null
+                ? 'Agregar fecha límite'
+                : 'Límite: ${formatoFechaHora(valor!)}',
           ),
+          onPressed: () => _elegir(context),
         ),
-        if (valor != null)
-          IconButton(
-            tooltip: 'Quitar fecha límite',
-            icon: const Icon(Icons.close),
-            onPressed: () => onChanged(null),
-          ),
-      ]);
+      ),
+      if (valor != null)
+        IconButton(
+          tooltip: 'Quitar fecha límite',
+          icon: const Icon(Icons.close),
+          onPressed: () => onChanged(null),
+        ),
+    ],
+  );
 }

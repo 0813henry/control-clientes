@@ -23,7 +23,8 @@ class RepartoIgual extends Reparto {
     if (clientes.isEmpty) return {};
     final base = precio ~/ clientes.length, resto = precio % clientes.length;
     return {
-      for (var i = 0; i < clientes.length; i++) clientes[i]: base + (i < resto ? 1 : 0)
+      for (var i = 0; i < clientes.length; i++)
+        clientes[i]: base + (i < resto ? 1 : 0),
     };
   }
 }

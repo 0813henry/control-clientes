@@ -33,15 +33,22 @@ class _EditorRepartoState extends State<EditorReparto> {
   late final Map<String, TextEditingController> montos = {
     for (final c in widget.clientes)
       c.id: TextEditingController(
-          text: widget.inicial is RepartoManual && widget.inicial.incluye(c.id)
-              ? formatoNumero((widget.inicial as RepartoManual).montos[c.id]!, decimalesFijos: true)
-              : ''),
+        text: widget.inicial is RepartoManual && widget.inicial.incluye(c.id)
+            ? formatoNumero(
+                (widget.inicial as RepartoManual).montos[c.id]!,
+                decimalesFijos: true,
+              )
+            : '',
+      ),
   };
 
-  bool get _esManual => manual && elegidos.length > 1; // con 1 cliente no hay nada que repartir
+  bool get _esManual =>
+      manual && elegidos.length > 1; // con 1 cliente no hay nada que repartir
 
   Reparto get _valor => _esManual
-      ?RepartoManual({for (final id in elegidos) id: leerCantidad(montos[id]!.text) ?? 0})
+      ? RepartoManual({
+          for (final id in elegidos) id: leerCantidad(montos[id]!.text) ?? 0,
+        })
       : RepartoIgual([...elegidos]);
 
   void _cambio(VoidCallback f) {
@@ -79,14 +86,20 @@ class _EditorRepartoState extends State<EditorReparto> {
         children: [
           Text('Clientes', style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 4),
-          Wrap(spacing: 6, runSpacing: 4, children: [
-            for (final c in widget.clientes)
-              FilterChip(
-                label: Text(c.nombre),
-                selected: elegidos.contains(c.id),
-                onSelected: (s) => _cambio(() => s ? elegidos.add(c.id) : elegidos.remove(c.id)),
-              ),
-          ]),
+          Wrap(
+            spacing: 6,
+            runSpacing: 4,
+            children: [
+              for (final c in widget.clientes)
+                FilterChip(
+                  label: Text(c.nombre),
+                  selected: elegidos.contains(c.id),
+                  onSelected: (s) => _cambio(
+                    () => s ? elegidos.add(c.id) : elegidos.remove(c.id),
+                  ),
+                ),
+            ],
+          ),
           if (elegidos.length > 1) ...[
             const SizedBox(height: 8),
             SegmentedButton<bool>(
@@ -109,12 +122,19 @@ class _EditorRepartoState extends State<EditorReparto> {
                       prefijo: widget.moneda,
                       onChanged: (_) => _cambio(() {}),
                     )
-                  : FilaValor(nombres[id] ?? '?',
-                      formatoDinero(partesIguales[id] ?? 0, widget.moneda)),
+                  : FilaValor(
+                      nombres[id] ?? '?',
+                      formatoDinero(partesIguales[id] ?? 0, widget.moneda),
+                    ),
             ),
           if (field.hasError)
-            Text(field.errorText!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12)),
+            Text(
+              field.errorText!,
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.error,
+                fontSize: 12,
+              ),
+            ),
         ],
       ),
     );

@@ -11,9 +11,12 @@ import '../domain/resumen_financiero.dart';
 /// Coordina: recibe acciones de la UI, actualiza los datos y pide al
 /// repositorio que los guarde. No sabe dónde ni cómo se guardan (DIP).
 class AppController extends ChangeNotifier {
-  AppController(this._repo,
-      {this.calculadora = const CalculadoraCobros(), this.recordatorios, DateTime Function()? reloj})
-      : _reloj = reloj ?? DateTime.now;
+  AppController(
+    this._repo, {
+    this.calculadora = const CalculadoraCobros(),
+    this.recordatorios,
+    DateTime Function()? reloj,
+  }) : _reloj = reloj ?? DateTime.now;
 
   final RepositorioDatos _repo;
   final CalculadoraCobros calculadora;
@@ -32,6 +35,7 @@ class AppController extends ChangeNotifier {
   List<Tarea> get tareas => List.unmodifiable(_datos.tareas);
   List<Movimiento> get movimientos => List.unmodifiable(_datos.movimientos);
   String get moneda => _datos.moneda;
+  PreferenciaTema get tema => _datos.tema;
 
   Future<void> cargar() async {
     try {
@@ -62,7 +66,9 @@ class AppController extends ChangeNotifier {
     if (servicio == null) return;
     final nombres = {for (final c in _datos.clientes) c.id: c.nombre};
     try {
-      await servicio.reprogramar(planificarRecordatorios(_datos.tareas, nombres, _reloj()));
+      await servicio.reprogramar(
+        planificarRecordatorios(_datos.tareas, nombres, _reloj()),
+      );
     } catch (e) {
       // Un fallo de notificaciones no debe impedir usar la app ni guardar datos.
       debugPrint('No se pudieron programar los recordatorios: $e');
@@ -71,7 +77,8 @@ class AppController extends ChangeNotifier {
 
   // ---- Consultas ----
 
-  Cliente? cliente(String id) => _datos.clientes.where((c) => c.id == id).firstOrNull;
+  Cliente? cliente(String id) =>
+      _datos.clientes.where((c) => c.id == id).firstOrNull;
 
   /// Tareas en las que participa el cliente (propias o comunes).
   List<Tarea> tareasDe(String clienteId) =>
@@ -82,7 +89,8 @@ class AppController extends ChangeNotifier {
 
   ResumenCliente resumen(Cliente c) => calculadora.resumir(c, tareasDe(c.id));
 
-  ResumenFinanciero resumenDelMes(DateTime mes) => ResumenFinanciero.delMes(mes, _datos);
+  ResumenFinanciero resumenDelMes(DateTime mes) =>
+      ResumenFinanciero.delMes(mes, _datos);
 
   DateTime get ahora => _reloj();
 
@@ -90,7 +98,9 @@ class AppController extends ChangeNotifier {
 
   Future<void> guardarCliente(Cliente c) {
     if (!_datos.clientes.contains(c)) _datos.clientes.add(c);
-    _datos.clientes.sort((a, b) => a.nombre.toLowerCase().compareTo(b.nombre.toLowerCase()));
+    _datos.clientes.sort(
+      (a, b) => a.nombre.toLowerCase().compareTo(b.nombre.toLowerCase()),
+    );
     return _cambio();
   }
 
@@ -153,7 +163,9 @@ class AppController extends ChangeNotifier {
 
   Future<void> guardarGasto(Gasto g) {
     if (!_datos.gastos.contains(g)) _datos.gastos.add(g);
-    _datos.gastos.sort((a, b) => a.concepto.toLowerCase().compareTo(b.concepto.toLowerCase()));
+    _datos.gastos.sort(
+      (a, b) => a.concepto.toLowerCase().compareTo(b.concepto.toLowerCase()),
+    );
     return _cambio();
   }
 
@@ -176,6 +188,11 @@ class AppController extends ChangeNotifier {
 
   Future<void> cambiarMoneda(String m) {
     _datos.moneda = m;
+    return _cambio();
+  }
+
+  Future<void> cambiarTema(PreferenciaTema t) {
+    _datos.tema = t;
     return _cambio();
   }
 

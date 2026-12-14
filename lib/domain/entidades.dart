@@ -25,8 +25,12 @@ class Cliente {
 }
 
 class Abono {
-  Abono({String? id, required this.clienteId, required this.monto, required this.fecha})
-      : id = id ?? nuevoId();
+  Abono({
+    String? id,
+    required this.clienteId,
+    required this.monto,
+    required this.fecha,
+  }) : id = id ?? nuevoId();
   final String id;
   final String clienteId; // en una tarea común, cada cliente abona su parte
   final int monto;
@@ -36,7 +40,11 @@ class Abono {
 /// Algo con precio que se reparte entre uno o varios clientes:
 /// la tarea en sí (su precio propio) o cada una de sus subtareas.
 abstract class Cargo {
-  Cargo({required this.descripcion, required this.precio, required this.reparto});
+  Cargo({
+    required this.descripcion,
+    required this.precio,
+    required this.reparto,
+  });
 
   String descripcion;
   int precio;
@@ -83,10 +91,10 @@ class Tarea extends Cargo {
     List<Subtarea>? subtareas,
     Map<String, Descuento>? descuentos,
     List<Abono>? abonos,
-  })  : id = id ?? nuevoId(),
-        subtareas = subtareas ?? [],
-        descuentos = descuentos ?? {},
-        abonos = abonos ?? [];
+  }) : id = id ?? nuevoId(),
+       subtareas = subtareas ?? [],
+       descuentos = descuentos ?? {},
+       abonos = abonos ?? [];
 
   final String id;
   DateTime fecha;
@@ -104,9 +112,9 @@ class Tarea extends Cargo {
 
   /// Todos los clientes que participan en la tarea o en alguna subtarea.
   Set<String> get clientes => {
-        ...reparto.clientes,
-        for (final s in subtareas) ...s.reparto.clientes,
-      };
+    ...reparto.clientes,
+    for (final s in subtareas) ...s.reparto.clientes,
+  };
 
   bool participa(String clienteId) => clientes.contains(clienteId);
 
@@ -115,12 +123,15 @@ class Tarea extends Cargo {
 
   /// Lo que le toca al cliente antes de descuentos: su parte de la tarea + de sus subtareas.
   int brutoDe(String clienteId) =>
-      parteDe(clienteId) + subtareas.fold(0, (s, st) => s + st.parteDe(clienteId));
+      parteDe(clienteId) +
+      subtareas.fold(0, (s, st) => s + st.parteDe(clienteId));
 
-  Descuento descuentoDe(String clienteId) => descuentos[clienteId] ?? const SinDescuento();
+  Descuento descuentoDe(String clienteId) =>
+      descuentos[clienteId] ?? const SinDescuento();
 
-  int abonadoPor(String clienteId) =>
-      abonos.where((a) => a.clienteId == clienteId).fold(0, (s, a) => s + a.monto);
+  int abonadoPor(String clienteId) => abonos
+      .where((a) => a.clienteId == clienteId)
+      .fold(0, (s, a) => s + a.monto);
 
   /// Saca al cliente de la tarea y de sus subtareas, con su descuento y abonos.
   void quitarClienteDeTodo(String clienteId) {
@@ -152,6 +163,9 @@ class Movimiento {
   DateTime fecha;
 }
 
+/// Apariencia elegida: seguir al sistema o forzar claro/oscuro.
+enum PreferenciaTema { sistema, claro, oscuro }
+
 /// Foto completa de los datos: lo que el repositorio carga y guarda.
 class Datos {
   Datos({
@@ -160,14 +174,16 @@ class Datos {
     List<Movimiento>? movimientos,
     List<Gasto>? gastos,
     this.moneda = r'$',
-  })  : clientes = clientes ?? [],
-        tareas = tareas ?? [],
-        movimientos = movimientos ?? [],
-        gastos = gastos ?? [];
+    this.tema = PreferenciaTema.sistema,
+  }) : clientes = clientes ?? [],
+       tareas = tareas ?? [],
+       movimientos = movimientos ?? [],
+       gastos = gastos ?? [];
 
   final List<Cliente> clientes;
   final List<Tarea> tareas;
   final List<Movimiento> movimientos;
   final List<Gasto> gastos;
   String moneda;
+  PreferenciaTema tema;
 }

@@ -31,8 +31,9 @@ abstract interface class ControlAvisos {
   Future<bool> pedirAvisosExactos();
 }
 
-String _antes(Duration d) =>
-    d.inDays >= 1 ? (d.inDays == 1 ? '1 día' : '${d.inDays} días') : '${d.inHours} horas';
+String _antes(Duration d) => d.inDays >= 1
+    ? (d.inDays == 1 ? '1 día' : '${d.inDays} días')
+    : '${d.inHours} horas';
 
 String _fechaHora(DateTime f) =>
     '${f.day.toString().padLeft(2, '0')}/${f.month.toString().padLeft(2, '0')} '
@@ -52,15 +53,19 @@ List<Recordatorio> planificarRecordatorios(
   for (final t in tareas) {
     final limite = t.fechaLimite;
     if (t.realizada || limite == null) continue;
-    final clientes = t.clientes.map((id) => nombresClientes[id] ?? '?').join(', ');
+    final clientes = t.clientes
+        .map((id) => nombresClientes[id] ?? '?')
+        .join(', ');
     for (final d in avisosAntesDelPlazo) {
       final cuando = limite.subtract(d);
       if (!cuando.isAfter(ahora)) continue;
-      lista.add(Recordatorio(
-        cuando,
-        'Faltan ${_antes(d)}: ${t.descripcion}',
-        '$clientes · entrega ${_fechaHora(limite)}',
-      ));
+      lista.add(
+        Recordatorio(
+          cuando,
+          'Faltan ${_antes(d)}: ${t.descripcion}',
+          '$clientes · entrega ${_fechaHora(limite)}',
+        ),
+      );
     }
   }
   lista.sort((a, b) => a.cuando.compareTo(b.cuando));

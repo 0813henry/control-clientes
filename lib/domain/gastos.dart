@@ -3,7 +3,8 @@ import 'dart:math';
 import 'entidades.dart' show nuevoId;
 
 class PagoGasto {
-  PagoGasto({String? id, required this.monto, required this.fecha}) : id = id ?? nuevoId();
+  PagoGasto({String? id, required this.monto, required this.fecha})
+    : id = id ?? nuevoId();
   final String id;
   final int monto;
   final DateTime fecha;
@@ -12,8 +13,8 @@ class PagoGasto {
 /// Gasto que se repite o se paga por partes. Cada pago cuenta como egreso del mes.
 sealed class Gasto {
   Gasto({String? id, required this.concepto, List<PagoGasto>? pagos})
-      : id = id ?? nuevoId(),
-        pagos = pagos ?? [];
+    : id = id ?? nuevoId(),
+      pagos = pagos ?? [];
 
   final String id;
   String concepto;
@@ -52,7 +53,11 @@ class GastoFijo extends Gasto {
   bool activo;
 
   bool _aplicaEn(DateTime mes) =>
-      activo && !DateTime(mes.year, mes.month).isBefore(DateTime(desde.year, desde.month));
+      activo &&
+      !DateTime(
+        mes.year,
+        mes.month,
+      ).isBefore(DateTime(desde.year, desde.month));
 
   @override
   int pendienteEnMes(DateTime mes) =>
@@ -79,21 +84,31 @@ class GastoCuotas extends Gasto {
   DateTime desde;
 
   /// Redondeada hacia arriba: en [numeroCuotas] pagos se cubre el total.
-  int get cuota => numeroCuotas <= 0 ? total : (total + numeroCuotas - 1) ~/ numeroCuotas;
+  int get cuota =>
+      numeroCuotas <= 0 ? total : (total + numeroCuotas - 1) ~/ numeroCuotas;
   int get restante => max(0, total - pagado);
   bool get terminado => restante == 0;
 
   /// Cuotas completas cubiertas con lo pagado.
-  int get cuotasPagadas => cuota == 0 ? numeroCuotas : min(numeroCuotas, pagado ~/ cuota);
+  int get cuotasPagadas =>
+      cuota == 0 ? numeroCuotas : min(numeroCuotas, pagado ~/ cuota);
 
   @override
   int pendienteEnMes(DateTime mes) =>
-      terminado || DateTime(mes.year, mes.month).isBefore(DateTime(desde.year, desde.month))
-          ? 0
-          : max(0, min(cuota, restante) - pagadoEnMes(mes));
+      terminado ||
+          DateTime(
+            mes.year,
+            mes.month,
+          ).isBefore(DateTime(desde.year, desde.month))
+      ? 0
+      : max(0, min(cuota, restante) - pagadoEnMes(mes));
 
   @override
   bool visibleEn(DateTime mes) =>
       pagadoEnMes(mes) > 0 ||
-      (!terminado && !DateTime(mes.year, mes.month).isBefore(DateTime(desde.year, desde.month)));
+      (!terminado &&
+          !DateTime(
+            mes.year,
+            mes.month,
+          ).isBefore(DateTime(desde.year, desde.month)));
 }

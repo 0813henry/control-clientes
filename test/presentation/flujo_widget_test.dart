@@ -139,13 +139,13 @@ void main() {
     expect(find.text('2'), findsOneWidget); // contador: vencida + urgente
     await t.tap(find.text('Agenda'));
     await t.pumpAndSettle();
-    expect(find.text('Vencidas (1)'), findsOneWidget);
-    expect(find.text('Vencen en menos de 24 horas (1)'), findsOneWidget);
-    expect(find.text('Próximas (1)'), findsOneWidget);
+    expect(find.text('Vencidas'), findsOneWidget);
+    expect(find.text('Vencen pronto'), findsOneWidget);
+    expect(find.text('Próximas'), findsOneWidget);
 
     await t.tap(find.byType(Checkbox).first); // marca "Atrasada" como realizada
     await t.pumpAndSettle();
-    expect(find.text('Vencidas (1)'), findsNothing);
+    expect(find.text('Vencidas'), findsNothing);
     expect(app.tareas.firstWhere((x) => x.descripcion == 'Atrasada').realizada, isTrue);
   });
 

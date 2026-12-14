@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../domain/entidades.dart';
 import '../comun/app_scope.dart';
+import '../comun/diseno.dart';
+import '../tema/app_tema.dart';
 import '../tareas/etiqueta_plazo.dart';
 import '../tareas/form_tarea_page.dart';
 import '../tareas/lista_subtareas.dart';
@@ -20,7 +22,9 @@ class _AgendaPageState extends State<AgendaPage> {
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
     final ahora = app.ahora;
-    final grupos = <EstadoPlazo, List<Tarea>>{for (final e in EstadoPlazo.values) e: []};
+    final grupos = <EstadoPlazo, List<Tarea>>{
+      for (final e in EstadoPlazo.values) e: [],
+    };
     for (final t in app.tareas) {
       grupos[estadoPlazo(t, ahora)]!.add(t);
     }
@@ -31,47 +35,78 @@ class _AgendaPageState extends State<AgendaPage> {
     grupos[EstadoPlazo.sinPlazo]!.sort((a, b) => b.fecha.compareTo(a.fecha));
     grupos[EstadoPlazo.realizada]!.sort((a, b) => b.fecha.compareTo(a.fecha));
 
+    final col = context.colores;
     final secciones = [
-      ('Vencidas', grupos[EstadoPlazo.vencida]!),
-      ('Vencen en menos de 24 horas', grupos[EstadoPlazo.urgente]!),
-      ('Próximas', grupos[EstadoPlazo.aTiempo]!),
-      ('Sin fecha límite', grupos[EstadoPlazo.sinPlazo]!),
-      if (verRealizadas) ('Realizadas', grupos[EstadoPlazo.realizada]!),
+      ('Vencidas', col.negativo, grupos[EstadoPlazo.vencida]!),
+      ('Vencen pronto', col.parcial, grupos[EstadoPlazo.urgente]!),
+      (
+        'Próximas',
+        Theme.of(context).colorScheme.primary,
+        grupos[EstadoPlazo.aTiempo]!,
+      ),
+      ('Sin fecha límite', col.neutro, grupos[EstadoPlazo.sinPlazo]!),
+      if (verRealizadas)
+        ('Realizadas', col.positivo, grupos[EstadoPlazo.realizada]!),
     ];
-    final pendientes = app.tareas.length - grupos[EstadoPlazo.realizada]!.length;
+    final pendientes =
+        app.tareas.length - grupos[EstadoPlazo.realizada]!.length;
+    final hechas = grupos[EstadoPlazo.realizada]!.length;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Agenda'),
         actions: [
-          FilterChip(
-            label: Text('Realizadas (${grupos[EstadoPlazo.realizada]!.length})'),
-            selected: verRealizadas,
-            onSelected: (v) => setState(() => verRealizadas = v),
-          ),
-          const SizedBox(width: 8),
+          if (hechas > 0)
+            FilterChip(
+              label: Text('Realizadas ($hechas)'),
+              selected: verRealizadas,
+              onSelected: (v) => setState(() => verRealizadas = v),
+            ),
+          const SizedBox(width: 16),
         ],
       ),
       body: app.tareas.isEmpty
           ? const Center(
-              child: Text('Aún no hay tareas.\nCréalas desde la ficha de cada cliente.',
-                  textAlign: TextAlign.center))
-          : ListView(padding: const EdgeInsets.only(bottom: 24), children: [
-              ListTile(
-                title: Text('$pendientes tarea(s) por realizar'),
-                subtitle: Text('${grupos[EstadoPlazo.vencida]!.length} vencida(s) · '
-                    '${grupos[EstadoPlazo.urgente]!.length} vencen hoy o mañana'),
+              child: Vacio(
+                icono: Icons.event_available_outlined,
+                titulo: 'Nada por entregar',
+                texto:
+                    'Las tareas que crees en la ficha de cada cliente aparecen aquí, ordenadas por fecha límite.',
               ),
-              for (final (titulo, lista) in secciones)
-                if (lista.isNotEmpty) ...[
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-                    child: Text('$titulo (${lista.length})',
-                        style: Theme.of(context).textTheme.titleSmall),
+            )
+          : ListView(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 0, 4, 0),
+                  child: Text(
+                    pendientes == 0
+                        ? 'Todo entregado.'
+                        : pendientes == 1
+                        ? 'Tienes 1 tarea por entregar.'
+                        : 'Tienes $pendientes tareas por entregar.',
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.copyWith(color: col.neutro),
                   ),
-                  for (final t in lista) _FilaTarea(tarea: t, ahora: ahora),
-                ],
-            ]),
+                ),
+                for (final (titulo, color, lista) in secciones)
+                  if (lista.isNotEmpty) ...[
+                    TituloSeccion(
+                      titulo,
+                      extra: '${lista.length}',
+                      color: color,
+                    ),
+                    Grupo(
+                      sangria: 60,
+                      children: [
+                        for (final t in lista)
+                          _FilaTarea(tarea: t, ahora: ahora),
+                      ],
+                    ),
+                  ],
+              ],
+            ),
     );
   }
 }
@@ -84,34 +119,73 @@ class _FilaTarea extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
+    final tt = Theme.of(context).textTheme;
     final t = tarea;
-    final clientes = [for (final id in t.clientes) app.cliente(id)].whereType<Cliente>().toList();
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      ListTile(
-        leading: Checkbox(
-          value: t.realizada,
-          semanticLabel: 'Realizada',
-          onChanged: (v) => app.marcarRealizada(t, v ?? false),
+    final clientes = [
+      for (final id in t.clientes) app.cliente(id),
+    ].whereType<Cliente>().toList();
+    return InkWell(
+      onTap: clientes.isEmpty
+          ? null
+          : () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) =>
+                    FormTareaPage(cliente: clientes.first, tarea: t),
+              ),
+            ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(8, 10, 16, 12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Checkbox(
+              value: t.realizada,
+              semanticLabel: 'Realizada',
+              onChanged: (v) => app.marcarRealizada(t, v ?? false),
+            ),
+            const SizedBox(width: 4),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      t.descripcion,
+                      style: tt.titleMedium?.copyWith(
+                        decoration: t.realizada
+                            ? TextDecoration.lineThrough
+                            : null,
+                        color: t.realizada ? context.colores.neutro : null,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      clientes.map((c) => c.nombre).join(', '),
+                      style: tt.bodySmall,
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 4,
+                      children: [
+                        EtiquetaPlazo(tarea: t, ahora: ahora),
+                        AvanceSubtareas(t),
+                      ],
+                    ),
+                    // Subtareas visibles mientras la tarea está pendiente.
+                    if (t.subtareas.isNotEmpty && !t.realizada) ...[
+                      const SizedBox(height: 4),
+                      ListaSubtareas(tarea: t),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
-        title: Text(t.descripcion,
-            style: t.realizada ? const TextStyle(decoration: TextDecoration.lineThrough) : null),
-        subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(clientes.map((c) => c.nombre).join(', ')),
-          EtiquetaPlazo(tarea: t, ahora: ahora),
-          AvanceSubtareas(t),
-        ]),
-        isThreeLine: true,
-        onTap: clientes.isEmpty
-            ? null
-            : () => Navigator.push(context,
-                MaterialPageRoute(builder: (_) => FormTareaPage(cliente: clientes.first, tarea: t))),
       ),
-      // Subtareas visibles mientras la tarea está pendiente.
-      if (t.subtareas.isNotEmpty && !t.realizada)
-        Padding(
-          padding: const EdgeInsets.fromLTRB(72, 0, 16, 8),
-          child: ListaSubtareas(tarea: t),
-        ),
-    ]);
+    );
   }
 }

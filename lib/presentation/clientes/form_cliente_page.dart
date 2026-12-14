@@ -19,7 +19,8 @@ class _FormClientePageState extends State<FormClientePage> {
   late final nombre = TextEditingController(text: widget.cliente?.nombre);
   late final telefono = TextEditingController(text: widget.cliente?.telefono);
   late final notas = TextEditingController(text: widget.cliente?.notas);
-  late Descuento descuento = widget.cliente?.descuentoGeneral ?? const SinDescuento();
+  late Descuento descuento =
+      widget.cliente?.descuentoGeneral ?? const SinDescuento();
 
   @override
   void dispose() {
@@ -45,39 +46,46 @@ class _FormClientePageState extends State<FormClientePage> {
   Widget build(BuildContext context) {
     final moneda = AppScope.of(context).moneda;
     return Scaffold(
-      appBar: AppBar(title: Text(widget.cliente == null ? 'Nuevo cliente' : 'Editar cliente')),
+      appBar: AppBar(
+        title: Text(
+          widget.cliente == null ? 'Nuevo cliente' : 'Editar cliente',
+        ),
+      ),
       body: Form(
         key: form,
-        child: ListView(padding: const EdgeInsets.all(16), children: [
-          TextFormField(
-            controller: nombre,
-            autofocus: widget.cliente == null,
-            textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(labelText: 'Nombre', border: OutlineInputBorder()),
-            validator: validarTexto,
-          ),
-          const SizedBox(height: 12),
-          TextFormField(
-            controller: telefono,
-            keyboardType: TextInputType.phone,
-            decoration: const InputDecoration(labelText: 'Teléfono', border: OutlineInputBorder()),
-          ),
-          const SizedBox(height: 12),
-          TextFormField(
-            controller: notas,
-            maxLines: 3,
-            decoration: const InputDecoration(labelText: 'Notas', border: OutlineInputBorder()),
-          ),
-          const SizedBox(height: 16),
-          EditorDescuento(
-            titulo: 'Descuento general (sobre el total de sus tareas)',
-            inicial: descuento,
-            moneda: moneda,
-            onChanged: (d) => descuento = d,
-          ),
-          const SizedBox(height: 24),
-          FilledButton(onPressed: guardar, child: const Text('Guardar')),
-        ]),
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            TextFormField(
+              controller: nombre,
+              autofocus: widget.cliente == null,
+              textCapitalization: TextCapitalization.words,
+              decoration: const InputDecoration(labelText: 'Nombre'),
+              validator: validarTexto,
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: telefono,
+              keyboardType: TextInputType.phone,
+              decoration: const InputDecoration(labelText: 'Teléfono'),
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: notas,
+              maxLines: 3,
+              decoration: const InputDecoration(labelText: 'Notas'),
+            ),
+            const SizedBox(height: 16),
+            EditorDescuento(
+              titulo: 'Descuento general (sobre el total de sus tareas)',
+              inicial: descuento,
+              moneda: moneda,
+              onChanged: (d) => descuento = d,
+            ),
+            const SizedBox(height: 24),
+            FilledButton(onPressed: guardar, child: const Text('Guardar')),
+          ],
+        ),
       ),
     );
   }
